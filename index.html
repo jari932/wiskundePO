@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Quiz</title>
+  <style>
+    :root { color-scheme: dark; --bg:#080808; --panel:#151515; --line:#333; --white:#fff; --muted:#aaa; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+      background:var(--bg); color:var(--white);
+      font-family:Arial, Helvetica, sans-serif;
+    }
+    .app { width:min(100%, 680px); }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+    .logo { font-size:13px; letter-spacing:3px; font-weight:700; text-transform:uppercase; }
+    .counter { color:var(--muted); font-size:13px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:clamp(24px, 6vw, 44px); }
+    .eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-size:11px; font-weight:700; }
+    h1 { font-size:clamp(30px, 7vw, 48px); line-height:1.05; margin:14px 0; letter-spacing:-1.5px; }
+    p { color:var(--muted); line-height:1.6; }
+    .progress { height:5px; background:#333; border-radius:99px; overflow:hidden; margin:25px 0 30px; }
+    .bar { height:100%; width:0%; background:#fff; transition:width .25s ease; }
+    .answers { display:grid; gap:11px; margin-top:26px; }
+    button {
+      font:inherit; cursor:pointer; border-radius:12px; padding:16px 18px;
+      border:1px solid #444; background:#202020; color:#fff; text-align:left;
+      transition:background .15s, border-color .15s, transform .15s;
+    }
+    button:hover { background:#303030; border-color:#aaa; }
+    button:focus-visible { outline:2px solid white; outline-offset:3px; }
+    .primary { background:#fff; color:#080808; border-color:#fff; font-weight:700; text-align:center; }
+    .primary:hover { background:#ddd; border-color:#ddd; }
+    .secondary { width:100%; margin-top:12px; text-align:center; }
+    .answer:disabled { cursor:default; opacity:1; }
+    .answer.correct { border-color:#fff; background:#303030; }
+    .answer.wrong { border-color:#777; background:#111; color:#999; }
+    .feedback { min-height:25px; margin:16px 0 0; font-weight:700; color:#fff; }
+    .hidden { display:none !important; }
+    .footer { text-align:center; color:#666; font-size:12px; margin-top:18px; }
+    @media (max-width:480px) { body { padding:14px; } .card { border-radius:16px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <div class="logo">DE QUIZ</div>
+      <div class="counter" id="counter">MAX. 6 VRAGEN</div>
+    </div>
+
+    <section class="card" id="startScreen">
+      <div class="eyebrow">Ben jij er klaar voor?</div>
+      <h1>Test wat je weet.</h1>
+      <p>Beantwoord de vragen en kijk hoeveel punten je haalt. De quiz heeft maximaal 6 vragen.</p>
+      <button class="primary" id="startBtn" style="width:100%; margin-top:20px;">Start de quiz →</button>
+    </section>
+
+    <section class="card hidden" id="quizScreen">
+      <div class="eyebrow" id="questionLabel">VRAAG 1</div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <h1 id="questionText"></h1>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <button class="primary hidden" id="nextBtn" style="width:100%; margin-top:12px;">Volgende vraag →</button>
+    </section>
+
+    <section class="card hidden" id="endScreen">
+      <div class="eyebrow">QUIZ AFGEROND</div>
+      <h1 id="resultTitle">Goed gedaan!</h1>
+      <p id="resultText"></p>
+      <button class="primary" id="restartBtn" style="width:100%; margin-top:20px;">Opnieuw spelen ↻</button>
+    </section>
+    <div class="footer">Eenvoudig. Zwart-wit. Maximaal 6 vragen.</div>
+  </main>
+
+  <script>
+    /*
+      VRAGEN AANPASSEN:
+      Vervang hieronder de voorbeeldvragen door je eigen vragen.
+      Je kunt maximaal 6 vragen toevoegen.
+      Elke vraag heeft:
+      - question: de vraag
+      - answers: precies 4 antwoordmogelijkheden
+      - correct: het nummer van het goede antwoord (0, 1, 2 of 3)
+
+      Voorbeeld:
+      {
+        question: "Wat is de hoofdstad van Nederland?",
+        answers: ["Utrecht", "Amsterdam", "Rotterdam", "Den Haag"],
+        correct: 1
+      }
+    */
+    const questions = [
+      // VRAAG 1
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 0 },
+
+      // VRAAG 2
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 1 },
+
+      // VRAAG 3
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 2 },
+
+      // VRAAG 4
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 3 },
+
+      // VRAAG 5
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 0 },
+
+      // VRAAG 6
+      // { question: "Jouw vraag?", answers: ["Antwoord A", "Antwoord B", "Antwoord C", "Antwoord D"], correct: 1 }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    function showScreen(id) {
+      ["startScreen", "quizScreen", "endScreen"].forEach(screen => $(screen).classList.add("hidden"));
+      $(id).classList.remove("hidden");
+    }
+
+    function startQuiz() {
+      if (questions.length === 0) {
+        alert("Er staan nog geen vragen in de game. Voeg je vragen toe in index.html.");
+        return;
+      }
+      if (questions.length > 6) {
+        alert("De quiz mag maximaal 6 vragen bevatten.");
+        return;
+      }
+      current = 0;
+      score = 0;
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const item = questions[current];
+      $("counter").textContent = `${current + 1} / ${questions.length}`;
+      $("questionLabel").textContent = `VRAAG ${current + 1}`;
+      $("questionText").textContent = item.question;
+      $("progressBar").style.width = `${(current / questions.length) * 100}%`;
+      $("feedback").textContent = "";
+      $("nextBtn").classList.add("hidden");
+      $("answers").innerHTML = "";
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = `${String.fromCharCode(65 + index)}.  ${answer}`;
+        button.addEventListener("click", () => chooseAnswer(index));
+        $("answers").appendChild(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      if (locked) return;
+      locked = true;
+      const item = questions[current];
+      const buttons = [...$("answers").children];
+      buttons.forEach((button, i) => {
+        button.disabled = true;
+        if (i === item.correct) button.classList.add("correct");
+        else if (i === index) button.classList.add("wrong");
+      });
+      if (index === item.correct) {
+        score++;
+        $("feedback").textContent = "Goed antwoord!";
+      } else {
+        $("feedback").textContent = "Helaas, dat is niet goed.";
+      }
+      $("progressBar").style.width = `${((current + 1) / questions.length) * 100}%`;
+      $("nextBtn").textContent = current === questions.length - 1 ? "Bekijk je score →" : "Volgende vraag →";
+      $("nextBtn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < questions.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      showScreen("endScreen");
+      $("counter").textContent = "KLAAR";
+      $("resultTitle").textContent = `${score} / ${questions.length} punten`;
+      const percentage = score / questions.length;
+      $("resultText").textContent = percentage === 1
+        ? "Perfecte score. Je hebt alles goed!"
+        : percentage >= 0.5
+          ? "Netjes gedaan! Je hebt meer dan de helft goed."
+          : "Goed geprobeerd. Speel nog een keer en verbeter je score.";
+    }
+
+    $("startBtn").addEventListener("click", startQuiz);
+    $("nextBtn").addEventListener("click", nextQuestion);
+    $("restartBtn").addEventListener("click", () => {
+      $("counter").textContent = "MAX. 6 VRAGEN";
+      showScreen("startScreen");
+    });
+  </script>
+</body>
+</html>
